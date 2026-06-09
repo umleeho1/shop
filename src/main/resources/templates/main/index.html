@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <title>쇼핑몰 메인</title>
+    <link rel="stylesheet" th:href="@{/css/common.css}">
+    <link rel="stylesheet" th:href="@{/css/header.css}">
+
+    <style>
+        .main-banner {
+            height: 400px;
+            background-color: #f4f4f4;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 40px;
+        }
+    </style>
+
+</head>
+
+<body>
+
+<!-- header -->
+<div th:replace="~{layout/header :: headerFragment}"></div>
+<!--컨트롤러로 부터 받은 message 값 출력-->
+<h1 th:text ="${message}"></h1>
+
+<!--컨트롤러로 부터 받은 과일의 목록 출력. 주의 컨트롤러가 넘긴 타입은 배열-->
+<ul>
+    <li th:each="f : ${fruits}" th:text="${f}">
+</ul>
+<!-- 메인 배너 -->
+<section class="main-banner">
+    쇼핑몰 메인 화면
+</section>
+
+<!-- footer -->
+<div th:replace="~{layout/footer :: footerFragment}"></div>
+
+<script>
+
+ 
+
+</script>
+
+</body>
+</html>

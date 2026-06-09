@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.um.shop.mapper.BoardFileMapper">
+
+    <!-- 파일 저장 -->
+    <insert id="insertFile">
+        INSERT INTO board_file(
+            board_id,
+            original_name,
+            saved_name,
+            file_path,
+            file_size
+        )
+        VALUES(
+            #{boardId},
+            #{originalName},
+            #{savedName},
+            #{filePath},
+            #{fileSize}
+        )
+    </insert>
+
+    <!-- 게시글 ID로 첨부파일 조회 -->
+    <select id="findByBoardId" resultType="com.um.shop.vo.BoardFileVO">
+        SELECT *
+        FROM board_file
+        WHERE board_id = #{boardId}
+        ORDER BY id DESC
+    </select>
+
+    <!-- 게시글 삭제 시 첨부파일 레코드 삭제 -->
+    <delete id="deleteByBoardId" parameterType="long">
+        DELETE FROM board_file
+        WHERE board_id = #{boardId}
+    </delete>
+
+</mapper>

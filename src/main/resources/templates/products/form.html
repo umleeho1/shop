@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${product.id} != null ? '상품 수정' : '상품 등록'">상품 등록</title>
+    <link rel="stylesheet" th:href="@{/css/common.css}">
+    <link rel="stylesheet" th:href="@{/css/header.css}">
+    <link rel="stylesheet" th:href="@{/css/product.css}">
+    <style>
+        .file-area {
+            border: 2px dashed #aaa;
+            padding: 30px;
+            text-align: center;
+            background: #fafafa;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+        .file-area.dragover { background: #e8f0ff; border-color: royalblue; }
+        .preview-list { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+        .preview-item {
+            position: relative; width: 110px; height: 110px;
+            border: 1px solid #ddd; border-radius: 8px; overflow: hidden;
+        }
+        .preview-item img { width: 100%; height: 100%; object-fit: cover; }
+        .remove-btn {
+            position: absolute; top: 4px; right: 4px;
+            background: rgba(0,0,0,0.55); color: white;
+            border: none; border-radius: 50%;
+            width: 22px; height: 22px; cursor: pointer; font-size: 13px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div th:replace="~{layout/header :: headerFragment}"></div>
+
+    <div class="container">
+
+        <div class="form-container">
+
+            <h2 th:text="${product.id} != null ? '상품 수정' : '상품 등록'">상품 등록</h2>
+
+            <form th:action="${product.id} != null ? @{/products/update} : @{/products/new}"
+                  method="post"
+                  enctype="multipart/form-data">
+
+                <input type="hidden" name="id" th:value="${product.id}">
+
+                <div class="form-row">
+                    <label for="name">상품명 <span class="required">*</span></label>
+                    <input type="text" id="name" name="name"
+                           th:value="${product.name}"
+                           placeholder="상품명을 입력하세요" required>
+                </div>
+
+                <div class="form-row">
+                    <label for="price">상품가격(원) <span class="required">*</span></label>
+                    <input type="number" id="price" name="price"
+                           th:value="${product.price}"
+                           placeholder="0" min="0" required>
+                </div>
+
+                <div class="form-row">
+                    <label for="description">상품설명</label>
+                    <textarea id="description" name="description"
+                              rows="5" placeholder="상품 설명을 입력하세요"
+                              th:text="${product.description}"></textarea>
+                </div>
+
+                <div class="form-row">
+                    <label for="count">상품재고 <span class="required">*</span></label>
+                    <input type="number" id="count" name="count"
+                           th:value="${product.count}"
+                           placeholder="0" min="0" required>
+                </div>
+
+                <!-- 상품 사진 (등록 시에만 표시) -->
+                <div class="form-row" th:if="${product.id} == null">
+                    <label>상품 사진</label>
+                    <div class="file-area" id="dropZone">
+                        <p>이미지를 드래그하거나 버튼을 클릭하세요</p>
+                        <input type="file" id="fileInput" multiple name="files" accept="image/*" hidden>
+                        <button type="button" onclick="document.getElementById('fileInput').click()">+ 사진 추가</button>
+                    </div>
+                    <div id="previewList" class="preview-list"></div>
+                </div>
+
+                <div class="button-area">
+                    <button type="button" class="cancel-btn" onclick="location.href='/products'">목록</button>
+                    <button type="submit" class="save-btn">저장</button>
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+    <div th:replace="~{layout/footer :: footerFragment}"></div>
+
+<script>
+    const fileInput = document.getElementById("fileInput");
+    const dropZone = document.getElementById("dropZone");
+    const previewList = document.getElementById("previewList");
+    if (!fileInput) { /* 수정 폼에는 파일 UI 없음 */ } else {
+        let selectedFiles = [];
+        fileInput.addEventListener("change", e => { addFiles(e.target.files); });
+        dropZone.addEventListener("dragover", e => { e.preventDefault(); dropZone.classList.add("dragover"); });
+        dropZone.addEventListener("dragleave", () => dropZone.classList.remove("dragover"));
+        dropZone.addEventListener("drop", e => { e.preventDefault(); dropZone.classList.remove("dragover"); addFiles(e.dataTransfer.files); });
+
+        function addFiles(files) {
+            for (let f of files) selectedFiles.push(f);
+            syncInput(); renderFiles();
+        }
+        function syncInput() {
+            const dt = new DataTransfer();
+            selectedFiles.forEach(f => dt.items.add(f));
+            fileInput.files = dt.files;
+        }
+        function renderFiles() {
+            previewList.innerHTML = "";
+            selectedFiles.forEach((file, i) => {
+                const div = document.createElement("div");
+                div.classList.add("preview-item");
+                const url = URL.createObjectURL(file);
+                div.innerHTML = `<img src="${url}"><button type="button" class="remove-btn" onclick="removeFile(${i})">x</button>`;
+                previewList.appendChild(div);
+            });
+        }
+        function removeFile(index) { selectedFiles.splice(index, 1); syncInput(); renderFiles(); }
+    }
+</script>
+
+</body>
+
+</html>

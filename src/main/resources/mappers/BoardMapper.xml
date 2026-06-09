@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.um.shop.mapper.BoardMapper">
+    
+    <!--게시글 등록 생성된    
+    useGeneratedKeys="true"
+            keyProperty="id"
+     id를 가져와서 boardVO setter를 사용하여 vo에 저장하라-->
+    <insert id="insertBoard"
+            parameterType="com.um.shop.vo.BoardVO"
+            useGeneratedKeys="true"
+            keyProperty="id">
+
+        INSERT INTO board (
+            writer,
+            title,
+            content,
+            created_at,
+            updated_at
+        )
+        VALUES (
+            #{writer},
+            #{title},
+            #{content},
+            NOW(),
+            NOW()
+        )
+
+    </insert>
+
+
+    <!-- 게시글 전체 조회 -->
+    <select id="selectBoardList"
+            parameterType="com.um.shop.vo.PageVO"
+            resultType="com.um.shop.vo.BoardVO">
+
+        SELECT
+            id,
+            writer,
+            title,
+            content,
+            view_count,
+            created_at,
+            updated_at,
+            deleted
+        FROM board
+        WHERE deleted = 0
+        ORDER BY id DESC
+        LIMIT #{size} OFFSET #{offset}
+    </select>
+
+    <!-- 전체 글 수 조회 -->
+    <select id="getBoardCount" resultType="int">
+        SELECT COUNT(*) FROM board WHERE deleted = 0
+    </select>
+
+
+
+    <!-- 조회수 증가 -->
+    <update id="updateViewCount"
+            parameterType="long">
+
+        UPDATE board
+        SET view_count = view_count + 1
+        WHERE id = #{id}
+
+    </update>
+ <!-- 튜플을 삭제하는 delete 컨셉
+    <delete id="deleteById"
+                parameterType="long">
+        delete
+        from board
+        where id = #{id} 
+    </delete> 
+     삭제 기능인데 튜플 삭제가 아닌 deleted 값을 1로 -->
+
+
+    <!-- 문제.. 담당자는 알고 있다..  윤리적인 능력 요구
+        윈도우의 휴지통같은 느낌
+        비밀발설 금지 이런 체크-->
+    <update id ="deleteById"
+                parameterType='long'>
+        update board
+        SET
+            deleted=1,
+            updated_at = NOW()
+        where id = ${id}
+    </update>
+    
+    <!-- 글 수정 -->
+    <update id="updateById"
+            parameterType="com.um.shop.vo.BoardVO">
+        UPDATE board
+        SET
+            writer     = #{writer},
+            title      = #{title},
+            content    = #{content},
+            updated_at = NOW()
+        WHERE id = #{id}
+    </update>
+
+    <!--글 한개 가져오기-->
+    <select id = "getBoardById"
+            parameterType="long"
+            resultType="com.um.shop.vo.BoardVO">
+        select *
+        from board
+        WHERE deleted = 0
+          AND id = #{id}
+    </select>
+
+    <!--파일 정보 저장-->
+
+</mapper>

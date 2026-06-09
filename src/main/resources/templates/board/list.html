@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <title>게시판</title>
+
+    <link rel="stylesheet" th:href="@{/css/common.css}">
+    <link rel="stylesheet" th:href="@{/css/header.css}">
+    <link rel="stylesheet" th:href="@{/css/board.css}">
+</head>
+
+<body>
+
+    <!-- header -->
+    <div th:replace="~{layout/header :: headerFragment}"></div>
+
+    <div class="container">
+
+        <div class="top-area">
+
+            <h2>게시판</h2>
+            <!--클라이언트 요청 중 <a> location.href 2개 습득-->
+            <button class="write-btn" onclick="location.href='/boards/write'">
+                글쓰기
+            </button>
+
+        </div>
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>번호</th>
+                    <th>제목</th>
+                    <th>작성자</th>
+                    <th>작성일</th>
+                    <th>관리</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                <!--컨트롤러가 boards 변수로 리스트를 넘겼다.
+                타임리프가 boards 사이즈만큼 반복해서 tr을 만든다.-->
+                <!--?변수 는 쿼리스트링 방식 /{변수}방식은 pathvariable방식-->
+                <tr th:each="board : ${boards}">
+                    <td th:text="${board.id}"></td>
+                    <td><a th:href="@{/boards/{id}(id=${board.id})}" th:text="${board.title}"></a></td>
+                    <td th:text="${board.writer}"></td>
+                    <td th:text="${#temporals.format(board.createdAt, 'yyyy-MM-dd HH:mm:ss')}"></td>
+                    <td>
+                        <button class="action-btn edit-btn" th:onclick="|location.href='/boards/edit/${board.id}'|">수정</button>
+                        <button class="action-btn delete-btn" th:onclick="|deleteBoard(${board.id})|">삭제</button>
+                    </td>
+                </tr>
+
+            </tbody>
+        </table>
+
+        <!-- 페이징 -->
+        <div class="paging">
+
+            <a th:if="${pageVO.prev}"
+               th:href="@{/boards(page=${pageVO.startPage - 1}, size=${pageVO.size})}">이전</a>
+
+            <a th:each="i : ${#numbers.sequence(pageVO.startPage, pageVO.endPage)}"
+               th:href="@{/boards(page=${i}, size=${pageVO.size})}"
+               th:text="${i}"
+               th:classappend="${i == pageVO.page} ? 'active' : ''"></a>
+
+            <a th:if="${pageVO.next}"
+               th:href="@{/boards(page=${pageVO.endPage + 1}, size=${pageVO.size})}">다음</a>
+
+        </div>
+
+    </div>
+
+    <div th:replace="~{layout/footer :: footerFragment}"></div>
+
+    <script>
+
+        function deleteBoard(id) {
+
+            const result = confirm("삭제하시겠습니까?");
+
+            if (result) {
+                location.href = "/boards/delete/" + id;
+            }
+        }
+
+    </script>
+
+</body>
+
+</html>

@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <title>상품 상세</title>
+    <link rel="stylesheet" th:href="@{/css/common.css}">
+    <link rel="stylesheet" th:href="@{/css/header.css}">
+    <link rel="stylesheet" th:href="@{/css/product.css}">
+    <style>
+        .photo-list { display: flex; flex-wrap: wrap; gap: 12px; }
+        .photo-item { text-align: center; }
+        .photo-item img { width: 150px; height: 150px; object-fit: cover; border-radius: 8px; border: 1px solid #ddd; display: block; }
+        .photo-item a { font-size: 12px; color: #555; text-decoration: none; display: block; margin-top: 4px; }
+        .photo-item a:hover { text-decoration: underline; }
+    </style>
+</head>
+
+<body>
+
+    <div th:replace="~{layout/header :: headerFragment}"></div>
+
+    <div class="container">
+
+        <div class="top-area">
+            <h2>상품 상세</h2>
+        </div>
+
+        <div class="detail-box">
+
+            <table class="detail-table">
+                <tr>
+                    <th>상품명</th>
+                    <td th:text="${product.name}"></td>
+                </tr>
+                <tr>
+                    <th>상품가격</th>
+                    <td th:text="${#numbers.formatInteger(product.price, 0, 'COMMA') + ' 원'}"></td>
+                </tr>
+                <tr>
+                    <th>재고</th>
+                    <td>
+                        <span th:text="${product.count}"></span>개
+                        &nbsp;
+                        <span th:if="${product.count == 0}" class="badge badge-out">품절</span>
+                        <span th:if="${product.count > 0 and product.count <= 10}" class="badge badge-low">재고 부족</span>
+                        <span th:if="${product.count > 10}" class="badge badge-ok">재고 충분</span>
+                    </td>
+                </tr>
+                <tr>
+                    <th>상품설명</th>
+                    <td>
+                        <div class="desc-content" th:text="${product.description}"></div>
+                    </td>
+                </tr>
+                <tr>
+                    <th>등록일</th>
+                    <td th:text="${#temporals.format(product.createAt, 'yyyy-MM-dd HH:mm:ss')}"></td>
+                </tr>
+                <tr th:if="${product.flist != null and !#lists.isEmpty(product.flist)}">
+                    <th>상품 사진</th>
+                    <td>
+                        <div class="photo-list">
+                            <div th:each="file : ${product.flist}" class="photo-item">
+                                <img th:src="@{/download/{name}(name=${file.savedName})}"
+                                     th:alt="${file.originalName}">
+                                <div>
+                                    <a th:href="@{/download/{name}(name=${file.savedName})}"
+                                       th:text="${file.originalName}">다운로드</a>
+                                </div>
+                            </div>
+                        </div>
+                    </td>
+                </tr>
+            </table>
+
+            <div class="button-area">
+                <button type="button" class="cancel-btn" onclick="location.href='/products'">목록</button>
+                <button type="button" class="save-btn"
+                        th:onclick="|location.href='/products/edit/${product.id}'|">수정</button>
+                <button type="button" class="action-btn delete-btn"
+                        th:onclick="|confirmDelete(${product.id})|">삭제</button>
+            </div>
+
+        </div>
+
+    </div>
+
+    <div th:replace="~{layout/footer :: footerFragment}"></div>
+
+    <script>
+        function confirmDelete(id) {
+            if (confirm('상품을 삭제하시겠습니까?')) {
+                location.href = '/products/delete/' + id;
+            }
+        }
+    </script>
+
+</body>
+
+</html>
